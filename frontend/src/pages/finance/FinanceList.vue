@@ -48,7 +48,7 @@ const transactions = useTransactionStore();
 const filters = reactive<Record<string, unknown>>({});
 const formVisible = ref(false);
 const categoryLabels = computed(() => Object.values(TransactionCategoryLabel));
-const categoryValues = computed(() => Object.keys(TransactionCategoryLabel).map((key) => transactions.list.filter((item) => item.category === key).reduce((sum) => sum + 1, 0)));
+const categoryValues = computed(() => Object.keys(TransactionCategoryLabel).map((key) => transactions.list.filter((item) => item.category === key).reduce((sum, item) => sum + (item.amount || 0), 0)));
 
 async function load() {
   await transactions.load(filters);

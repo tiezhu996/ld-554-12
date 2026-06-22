@@ -22,7 +22,7 @@ export async function getDashboardSummary() {
 
   const topStores = await Transaction.findAll({
     attributes: ['storeId', [fn('SUM', col('amount')), 'revenue']],
-    where: { type: TransactionType.EXPENSE },
+    where: { type: TransactionType.INCOME },
     include: [Store],
     group: ['storeId'],
     order: [[literal('revenue'), 'DESC']],

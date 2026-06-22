@@ -17,7 +17,7 @@
     <div class="panel week-board">
       <div v-for="day in weekDays" :key="day" class="day-col">
         <strong>{{ day }}</strong>
-        <article v-for="shift in shifts.list.filter((item) => item.date.includes(day.slice(0, 2)))" :key="shift.id" draggable="true">
+        <article v-for="shift in shifts.list.filter((item) => item.date.endsWith(day))" :key="shift.id" draggable="true">
           <EmployeeAvatar :name="shift.employee?.name ?? `员工 ${shift.employeeId}`" :employee-no="shift.employee?.employeeNo ?? 'EMP'" size="sm" />
           <el-tag>{{ ShiftTypeLabel[shift.shiftType as keyof typeof ShiftTypeLabel] }}</el-tag>
           <small>{{ shift.startTime }} - {{ shift.endTime }}</small>
