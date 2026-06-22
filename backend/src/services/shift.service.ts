@@ -2,12 +2,13 @@ import { Op, type WhereOptions } from 'sequelize';
 import { Shift, Employee, Store } from '../models/index.js';
 import { getPagination } from '../utils/pagination.js';
 import { storeScope } from './scope.service.js';
+import { UserRole } from '../constants/enums.js';
 import type { AuthUser } from '../types/request.js';
 
 export async function listShifts(query: Record<string, unknown>, user?: AuthUser) {
   const { page, pageSize, limit, offset } = getPagination(query);
   const where: WhereOptions = { ...storeScope(user) };
-  if (query.storeId) Object.assign(where, { storeId: query.storeId });
+  if (query.storeId && user?.role === UserRole.OWNER) Object.assign(where, { storeId: query.storeId });
   if (query.shiftType) Object.assign(where, { shiftType: query.shiftType });
   if (query.startDate && query.endDate) Object.assign(where, { date: { [Op.between]: [query.startDate, query.endDate] } });
   const { rows, count } = await Shift.findAndCountAll({ where, limit, offset, include: [Employee, Store], order: [['date', 'ASC']] });

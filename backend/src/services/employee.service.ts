@@ -2,6 +2,7 @@ import { Op, type WhereOptions } from 'sequelize';
 import { Employee, Shift, Store, Transaction } from '../models/index.js';
 import { getPagination } from '../utils/pagination.js';
 import { storeScope } from './scope.service.js';
+import { UserRole } from '../constants/enums.js';
 import type { AuthUser } from '../types/request.js';
 
 function buildEmployeeNo() {
@@ -15,7 +16,7 @@ export async function listEmployees(query: Record<string, unknown>, user?: AuthU
   const where: WhereOptions = { ...storeScope(user) };
   if (query.department) Object.assign(where, { department: query.department });
   if (query.status) Object.assign(where, { status: query.status });
-  if (query.storeId) Object.assign(where, { storeId: query.storeId });
+  if (query.storeId && user?.role === UserRole.OWNER) Object.assign(where, { storeId: query.storeId });
   if (query.keyword) Object.assign(where, { name: { [Op.like]: `%${query.keyword}%` } });
   const { rows, count } = await Employee.findAndCountAll({ where, limit, offset, include: [Store], order: [['id', 'DESC']] });
   return { list: rows, total: count, page, pageSize };
